@@ -233,11 +233,6 @@ public partial class Program
             Description = "output file (default: stdout)"
         };
 
-        var latexCombineQuantifiers = new Option<bool>("-c", "--combine-quantifiers")
-        {
-            Description = "combine multiple consecutive forall and multiple consecutive exists quantifiers to one"
-        };
-
         var latexFormatVariables = new Option<bool>("-f", "--format-Variables")
         {
             Description = "formats trailing 'p' and 'm' as ^+ and ^- and indices as subscripts"
@@ -245,7 +240,6 @@ public partial class Program
 
         latexCommand.Add(latexInput);
         latexCommand.Add(latexOutput);
-        latexCommand.Add(latexCombineQuantifiers);
         latexCommand.Add(latexFormatVariables);
 
         latexCommand.SetAction(parseResult =>
@@ -254,10 +248,9 @@ public partial class Program
             {
                 var input = parseResult.GetValue(latexInput);
                 var output = parseResult.GetValue(latexOutput);
-                var combineQuantifiers = parseResult.GetValue(latexCombineQuantifiers);
                 var formatVariables = parseResult.GetValue(latexFormatVariables);
 
-                RunLatex(input, output, combineQuantifiers, formatVariables);
+                RunLatex(input, output, formatVariables);
 
                 return 0;
             }
@@ -317,7 +310,7 @@ public partial class Program
 
         string fileText = reader.ReadToEnd();
 
-        IFormula formula = new Parser(fileText).Parse();
+        IFormula formula = new Parser(new Scanner(fileText)).Parse();
         IFormula prenexedFormula = new PolynomialPrenexer().Prenex(formula);
         string result = prenexedFormula.ToString()!;
 
@@ -336,7 +329,7 @@ public partial class Program
 
         string fileText = reader.ReadToEnd();
 
-        IFormula formula = new Parser(fileText).Parse();
+        IFormula formula = new Parser(new Scanner(fileText)).Parse();
         IFormula prenexedFormula = new ExponentialPrenexer().Prenexed(formula);
         string result = prenexedFormula.ToString()!;
 
@@ -368,7 +361,7 @@ public partial class Program
 
         string fileText = reader.ReadToEnd();
 
-        IFormula formula = new Parser(fileText).Parse();
+        IFormula formula = new Parser(new Scanner(fileText)).Parse();
         formula = (formula is Not not) ? not.Inner : new Not(formula);
         string result = formula.ToString()!;
 
@@ -379,7 +372,7 @@ public partial class Program
         writer.WriteLine(result);
     }
 
-    private static void RunLatex(FileInfo? input, FileInfo? output, bool combineQuantifiers, bool formatQuantifiers)
+    private static void RunLatex(FileInfo? input, FileInfo? output, bool formatQuantifiers)
     {
         using TextReader reader = input is null
             ? Console.In
@@ -387,8 +380,7 @@ public partial class Program
 
         string fileText = reader.ReadToEnd();
 
-        IFormula formula = new Parser(fileText).Parse();
-        string result = new FormulaToLatexConverter().Convert(formula, combineQuantifiers, formatQuantifiers);
+        string result = new FormulaToLatexConverter().Convert(new Scanner(fileText), formatQuantifiers);
 
         using TextWriter writer = output is null
             ? Console.Out
@@ -405,8 +397,7 @@ public partial class Program
 
         string fileText = reader.ReadToEnd();
 
-        IFormula formula = new Parser(fileText).Parse();
-        int result = new VariableOccurenceCounter().Count(formula);
+        int result = new VariableOccurenceCounter().Count(new Scanner(fileText));
 
         using TextWriter writer = output is null
             ? Console.Out

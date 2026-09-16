@@ -1,253 +1,90 @@
-﻿using System.Text;
+﻿using eqprenex.Parsing;
+using System.Text;
+using System.Xml.Linq;
 
 namespace eqprenex.Language.Utilities
 {
     public class FormulaToLatexConverter
     {
-        public string Convert(IFormula formula, bool combineQuantifiers, bool formatVariables)
+        public string Convert(Scanner scanner, bool formatVariables)
         {
             var sb = new StringBuilder();
-            AppendRec(
-                formula, 
-                needsParentheses: false,
-                combineQuantifiers,
-                formatVariables,
-                sb);
+
+            Token token = scanner.Next();
+
+            while (token.Kind_ != Token.Kind.Eof)
+            {
+                string s = token.Kind_ switch
+                {
+                    Token.Kind.Equiv => " \\leftrightarrow ",
+                    Token.Kind.Implies => " \\rightarrow ",
+                    Token.Kind.IsImpliedBy => " \\leftarrow ",
+                    Token.Kind.Or => " \\lor ",
+                    Token.Kind.And => " \\land ",
+                    Token.Kind.Not => "\\neg ",
+                    Token.Kind.Variable => GetStringRepresentation(token, formatVariables),
+                    Token.Kind.LPar => "(",
+                    Token.Kind.RPar => ")",
+                    Token.Kind.Forall => "\\forall ",
+                    Token.Kind.Exists => "\\exists ",
+                    _ => throw new Exception("invalid token kind")
+                };
+
+                sb.Append(s);
+                token = scanner.Next();
+            }
+
             return sb.ToString();
         }
 
-        public void AppendRec(IFormula formula, bool needsParentheses, bool combineQuantifiers, bool formatVariables, StringBuilder sb)
+        private string GetStringRepresentation(Token variable, bool formatVariables)
         {
-            if (needsParentheses)
-                sb.Append('(');
+            string name = variable.Name;
 
-            if (formula is Variable v)
+            if (formatVariables)
             {
-                string name = v.Name;
-
-                if (formatVariables)
+                string superscript;
+                Variable baseVar;
+                if (name.Length > 1 && name.EndsWith('p'))
                 {
-                    string superscript;
-                    Variable baseVar;
-                    if (name.Length > 1 && name.EndsWith('p'))
-                    {
-                        superscript = "+";
-                        baseVar = new Variable(name[..(name.Length - 1)]);
-                    }
-                    else if (name.Length > 1 && name.EndsWith('m'))
-                    {
-                        superscript = "-";
-                        baseVar = new Variable(name[..(name.Length - 1)]);
-                    }
-                    else
-                    {
-                        superscript = "";
-                        baseVar = v;
-                    }
-
-                    string stem = baseVar.Stem;
-                    string subscript = baseVar.Index;
-
-                    sb.Append(stem);
-                    if (subscript.Length > 0)
-                    {
-                        sb.Append('_')
-                            .Append(subscript);
-                    }
-                    if (superscript.Length > 0)
-                    {
-                        sb.Append('^')
-                            .Append(superscript);
-                    }
+                    superscript = "+";
+                    baseVar = new Variable(name[..(name.Length - 1)]);
+                }
+                else if (name.Length > 1 && name.EndsWith('m'))
+                {
+                    superscript = "-";
+                    baseVar = new Variable(name[..(name.Length - 1)]);
                 }
                 else
                 {
-                    sb.Append(name);
+                    superscript = "";
+                    baseVar = new Variable(name);
                 }
+
+                string stem = baseVar.Stem;
+                string subscript = baseVar.Index;
+
+                var sb = new StringBuilder();
+                sb.Append(stem);
+                if (subscript.Length > 0)
+                {
+                    sb.Append('_')
+                        .Append(subscript);
+                }
+                if (superscript.Length > 0)
+                {
+                    sb.Append('^')
+                        .Append(superscript);
+                }
+
+                return sb.ToString();
             }
-            else if (formula is Quantifier q)
+            else
             {
-                if (q is Exists)
-                {
-                    sb.Append("\\exists ");
-
-                    if (combineQuantifiers && q.Inner is Exists)
-                    {
-                        sb.Append("\\{");
-
-                        while (q.Inner is Exists e)
-                        {
-                            AppendRec(
-                                q.Variable,
-                                needsParentheses: false,
-                                combineQuantifiers,
-                                formatVariables,
-                                sb);
-                            sb.Append(", ");
-                            q = e;
-                        }
-
-                        AppendRec(
-                            q.Variable,
-                            needsParentheses: false,
-                            combineQuantifiers,
-                            formatVariables,
-                            sb);
-                        sb.Append("\\}");
-                    }
-                    else
-                    {
-                        AppendRec(
-                            q.Variable,
-                            needsParentheses: false,
-                            combineQuantifiers,
-                            formatVariables,
-                            sb);
-                    }
-                    sb.Append(' ');
-                    AppendRec(
-                        q.Inner,
-                        needsParentheses: q.Inner is BinaryOperator,
-                        combineQuantifiers,
-                        formatVariables,
-                        sb);
-                }
-                else // forall
-                {
-                    sb.Append("\\forall ");
-
-                    if (combineQuantifiers && q.Inner is Forall)
-                    {
-                        sb.Append("\\{");
-
-                        while (q.Inner is Forall e)
-                        {
-                            AppendRec(
-                                q.Variable,
-                                needsParentheses: false,
-                                combineQuantifiers,
-                                formatVariables,
-                                sb);
-                            sb.Append(", ");
-                            q = e;
-                        }
-
-                        AppendRec(
-                            q.Variable,
-                            needsParentheses: false,
-                            combineQuantifiers,
-                            formatVariables,
-                            sb);
-                        sb.Append("\\}");
-                    }
-                    else
-                    {
-                        AppendRec(
-                            q.Variable,
-                            needsParentheses: false,
-                            combineQuantifiers,
-                            formatVariables,
-                            sb);
-                    }
-                    sb.Append(' ');
-                    AppendRec(
-                        q.Inner,
-                        needsParentheses: q.Inner is BinaryOperator,
-                        combineQuantifiers,
-                        formatVariables,
-                        sb);
-                }
+                return name;
             }
-            else if (formula is Not not)
-            {
-                sb.Append("\\neg ");
-                AppendRec(not.Inner,
-                    needsParentheses: not.Inner is BinaryOperator,
-                    combineQuantifiers,
-                    formatVariables,
-                    sb);
-            }
-            else if (formula is BinaryOperator b)
-            {
-                string symb;
-                bool leftNeedsParentheses;
-                bool rightNeedsParentheses;
-
-                if (b is And)
-                {
-                    bool NeedsParentheses(IFormula subf) =>
-                        subf is Equivalent ||
-                        subf is Implies ||
-                        subf is IsImpliedBy ||
-                        subf is Or;
-
-                    symb = "\\land";
-                    leftNeedsParentheses = NeedsParentheses(b.Left);
-                    rightNeedsParentheses = NeedsParentheses(b.Right);
-                }
-                else if (b is Or)
-                {
-                    bool NeedsParentheses(IFormula subf) =>
-                    subf is Equivalent ||
-                    subf is Implies ||
-                    subf is IsImpliedBy;
-
-                    symb = "\\lor";
-                    leftNeedsParentheses = NeedsParentheses(b.Left);
-                    rightNeedsParentheses = NeedsParentheses(b.Right);
-                }
-                else if (b is Implies)
-                {
-                    bool NeedsParentheses(IFormula subf) =>
-                        subf is Equivalent ||
-                        subf is Implies ||
-                        subf is IsImpliedBy;
-
-                    symb = "\\rightarrow";
-                    leftNeedsParentheses = NeedsParentheses(b.Left);
-                    rightNeedsParentheses = NeedsParentheses(b.Right);
-                }
-                else if (b is IsImpliedBy)
-                {
-                    bool NeedsParentheses(IFormula subf) =>
-                        subf is Equivalent ||
-                        subf is Implies ||
-                        subf is IsImpliedBy;
-
-                    symb = "\\leftarrow";
-                    leftNeedsParentheses = NeedsParentheses(b.Left);
-                    rightNeedsParentheses = NeedsParentheses(b.Right);
-                }
-                else if (b is Equivalent)
-                {
-                    symb = "\\leftrightarrow";
-                    leftNeedsParentheses = false;
-                    rightNeedsParentheses = false;
-                }
-                else
-                {
-                    throw new Exception("unknown type");
-                }
-
-                AppendRec(
-                    b.Left, 
-                    leftNeedsParentheses, 
-                    combineQuantifiers,
-                    formatVariables,
-                    sb);
-                sb.Append(' ')
-                    .Append(symb)
-                    .Append(' ');
-                AppendRec(
-                    b.Right, 
-                    rightNeedsParentheses, 
-                    combineQuantifiers,
-                    formatVariables,
-                    sb);
-            }
-
-            if (needsParentheses)
-                sb.Append(')');
         }
+
+
     }
 }

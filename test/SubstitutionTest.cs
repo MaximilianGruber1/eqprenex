@@ -19,7 +19,7 @@ namespace eqprenex.Tests
         }
         private IFormula ParseFormula(string s)
         {
-            return new Parser(s).Parse();
+            return new Parser(new Scanner(s)).Parse();
         }
 
 

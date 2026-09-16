@@ -11,9 +11,9 @@ namespace eqprenex.Tests
     {
         private void TestFormula(string formula, string prenexedFormula)
         {
-            string expected = new Parser(prenexedFormula).Parse().ToString(); // to standardize (whitespace and parentheses)
+            string expected = new Parser(new Scanner(prenexedFormula)).Parse().ToString(); // to standardize (whitespace and parentheses)
 
-            Parser p = new(formula);
+            Parser p = new(new Scanner(formula));
             IFormula f = p.Parse();
             IFormula TExists = new PolynomialPrenexer().Prenex(f);
             string actual = TExists.ToString();

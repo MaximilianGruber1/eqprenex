@@ -22,9 +22,9 @@ namespace eqprenex.Parsing
 
         private readonly Scanner scanner;
 
-        public Parser(string formula)
+        public Parser(Scanner scanner)
         {
-            scanner = new Scanner(formula);
+            this.scanner = scanner;
         }
 
         public IFormula Parse()

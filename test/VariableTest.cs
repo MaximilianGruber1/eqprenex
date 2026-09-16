@@ -112,9 +112,8 @@ namespace eqprenex.Tests
     {
         private void Test(int count, string formula)
         {
-            IFormula f = new Parser(formula).Parse();
             var ctr = new VariableOccurenceCounter();
-            var actual = ctr.Count(f);
+            var actual = ctr.Count(new Scanner(formula));
 
             Assert.Equal(count, actual);
         }
