@@ -43,15 +43,30 @@ namespace eqprenex.FormulaGeneration
 
         private IFormula GenerateSubformula(Variable[] freeVars, Variable[] qVars)
         {
-            Variable[] vars = freeVars.Concat(qVars).ToArray();
+            Variable[] vars = qVars.Concat(freeVars).ToArray();
 
+            IFormula f = Generate3Sat(vars);
+
+            for (int i = qVars.Length - 1; i >= 0; i--)
+            {
+                f = new Exists(qVars[i], f);
+            }
+
+            return f;
         }
 
-        private IFormula Generate3Sat(Variable[] vars)
+        public IFormula Generate3Sat(Variable[] vars)
         {
             int varCount = vars.Length;
+            int clauseCount = (int)Math.Round(varCount * 4.26);
 
-            int clauseCount = (int)Math.Round(vars.Length * 4.26);
+            List<IFormula> clauses = [];
+            for (int i = 0; i < clauseCount; i++)
+            {
+                clauses.Add(GenerateClause(vars));
+            }
+
+            return new And(clauses.ToArray());
         }
 
         private IFormula GenerateClause(Variable[] vars)
@@ -60,7 +75,19 @@ namespace eqprenex.FormulaGeneration
 
             (int i1, int i2, int i3) = Choose3DifferentIndices(varCount);
 
-            return new Or(vars[i1], vars[i2], vars[i3]);
+            IFormula v1 = vars[i1];
+            if (rng.Next(2) == 0)
+                v1 = new Not(v1);
+
+            IFormula v2 = vars[i2];
+            if (rng.Next(2) == 0)
+                v2 = new Not(v2);
+
+            IFormula v3 = vars[i3];
+            if (rng.Next(2) == 0)
+                v3 = new Not(v3);
+
+            return new Or(v1, v2, v3);
         }
 
         /// <summary>
@@ -87,12 +114,29 @@ namespace eqprenex.FormulaGeneration
                 i3 = rng.Next(max);
             }
 
+            if (i1 > i2)
+            {
+                int temp = i1;
+                i1 = i2;
+                i2 = temp;
+            }
+            if (i2 > i3)
+            {
+                int temp = i2;
+                i2 = i3;
+                i3 = temp;
+            }
+            if (i1 > i2)
+            {
+                int temp = i1;
+                i1 = i2;
+                i2 = temp;
+            }
+
             return (i1, i2, i3);
         }
-
-        private IFormula GenerateRandom3Sat(Variable[] vars)
-        {
-
-        }
     }
+
 }
+
+

@@ -343,7 +343,7 @@ public partial class Program
     private static void RunGen(int layers, int quantifiersPerLayer, int subformulas, FileInfo? output, int? seed, bool forall, bool exists, bool simplified)
     {
         FormulaGenerator generator = new();
-        IFormula formula = generator.GenerateFormula(layers, quantifiersPerLayer, subformulas, forall, exists, simplified, seed: seed);
+        IFormula formula = generator.GenerateFormula(quantifiersPerLayer, subformulas, seed: seed);
         string fString = formula.ToString()!;
 
         using TextWriter writer = output is null
