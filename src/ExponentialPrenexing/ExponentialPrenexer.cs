@@ -17,8 +17,40 @@ namespace eqprenex.ExponentialPrenexing
         public IFormula Prenexed(IFormula f)
         {
             ExpVariableGenerator gen = new();
+            AddUnavailableVariables(f, gen);
 
             return PrenexRecursive(f, gen).ToFormula();
+        }
+
+        /// <summary>
+        /// Marks all variables of f as unavailable for renaming, including quantified variables that do not occur in the scope of their quantifier.
+        /// </summary>
+        /// <param name="f"></param>
+        /// <param name="gen"></param>
+        private void AddUnavailableVariables(IFormula f, ExpVariableGenerator gen)
+        {
+            if (f is Variable v)
+            {
+                gen.AddUnavailableVariable(v);
+            }
+            else if (f is Quantifier q)
+            {
+                gen.AddUnavailableVariable(q.Variable);
+                AddUnavailableVariables(q.Inner, gen);
+            }
+            else if (f is Not n)
+            {
+                AddUnavailableVariables(n.Inner, gen);
+            }
+            else if (f is BinaryOperator b)
+            {
+                AddUnavailableVariables(b.Left, gen);
+                AddUnavailableVariables(b.Right, gen);
+            }
+            else
+            {
+                throw new Exception("impossible case");
+            }
         }
 
         /// <summary>

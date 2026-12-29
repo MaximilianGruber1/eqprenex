@@ -121,7 +121,7 @@ namespace eqprenex.Tests
                 "  ?x (psi & !?x xi) & !#y rho" +
                 ")",
 
-                "#a ?b #xp #yp #p1 #p2 #x1m ?x1p ?p3" +
+                "#a ?b ?xm ?ym #xp #yp #p1 #p2 #x1m ?x1p ?p3" +
                 "(" +
                 "(p3 <-> xi) &" +
                 "(!p3 -> (x1p <-> x1m)) &" +
@@ -142,10 +142,32 @@ namespace eqprenex.Tests
         {
             TestFormula(
                 "?ap (x & #a a)",
-                "?ap #a1p #p1 ((p1 <-> a1p) & (p1 -> (a1p <-> a1m)) -> (x & p1))"
+                "?ap ?a1m #a1p #p1 ((p1 <-> a1p) & (p1 -> (a1p <-> a1m)) -> (x & p1))"
                 );
         }
 
+
+        [Fact]
+        public void AuxiliaryVariablesDependOnLeadingForall()
+        {
+            TestFormula(
+                "#b !#d (b <-> d)",
+                "#b ?dm #dp #p1 ((p1 <-> (b <-> dp)) & (p1 -> (dp <-> dm)) -> !p1)"
+                );
+        }
+
+        [Fact]
+        public void SameVariableQuantifiedTwiceInOneBlock()
+        {
+            TestFormula(
+                "?c ?c c & g",
+                "#cp #p1 ((p1 <-> cp) & (!p1 -> (cp <-> cm)) -> p1 & g)"
+                );
+            TestFormula(
+                "#c #d #c (c | d) & g",
+                "#cp #dp #p1 ((p1 <-> cp | dp) & (p1 -> (cp <-> cm) & (dp <-> dm)) -> p1 & g)"
+                );
+        }
 
         [Fact]
         public void TripleNestedQuantifier()

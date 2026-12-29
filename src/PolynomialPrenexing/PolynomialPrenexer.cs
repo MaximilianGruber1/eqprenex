@@ -21,7 +21,15 @@ namespace eqprenex.PolynomialPrenexing
 
             var prefixFormula = new PrefixFormula(formula);
             var inner = prefixFormula.Inner;
-            var newInner = GenerateBigTRecursive(inner, forall: false, varGenerator).Formula;
+            var result = GenerateBigTRecursive(inner, forall: false, varGenerator);
+            var newInner = result.Formula;
+
+            // Without a prefix, the variables N can stay free. Behind a prefix they may depend on its variables, so they must be bound there.
+            if (prefixFormula.HasPrefix && result.N.Any())
+            {
+                newInner = new Exists(result.N, newInner);
+            }
+
             prefixFormula.ReplaceInner(newInner);
 
             return prefixFormula.Formula;
@@ -124,6 +132,8 @@ namespace eqprenex.PolynomialPrenexing
             private Quantifier? quantifierBeforeMatrix;
 
             public IFormula Formula => formula;
+
+            public bool HasPrefix => quantifierBeforeMatrix != null;
 
             /// <summary>
             /// The formula inside the already prenexed quantifiers.

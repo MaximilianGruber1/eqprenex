@@ -157,13 +157,13 @@ namespace eqprenex.Tests
 
             TestFormula("((#a a  &  #a a)  &  #a a)  &  #a a", "#a #a1 #a2 #a3 (a & a1 & a2 & a3)");
 
-            TestFormula("?a?b?e (a&b&c&d&e) | #b#c#f (a&b&c&d&f)", "?a ?b ?e #b1 #c1 #f (a & b & c & d & e | a1 & b1 & c1 & d & f)");
+            TestFormula("?a?b?e (a&b&c&d&e) | #b#c#f (a&b&c&d&f)", "?a1 ?b ?e #b1 #c1 #f (a1 & b & c & d & e | a & b1 & c1 & d & f)");
         }
 
         [Fact]
         public void ComplexFormulas()
         {
-            TestFormula("#x (a & !#b (!b -> (c | ?d d))  <-  (!c | a | ?f b))", "#x ?b #d #f ((a & !(!b -> c | d))  <-  (!c | a | b1))");
+            TestFormula("#x (a & !#b (!b -> (c | ?d d))  <-  (!c | a | ?f b))", "#x ?b1 #d #f ((a & !(!b1 -> c | d))  <-  (!c | a | b))");
         }
 
         [Fact]
@@ -265,6 +265,26 @@ namespace eqprenex.Tests
                 "  !(c2 & d2 & (!a2 <-> b2) <-> (!f <-> !g) & !e & !h)" +
                 ")"
                 );
+        }
+
+        [Fact]
+        public void FreeVariablesAreNotRenamed()
+        {
+            TestFormula("?a a & a", "?a1 (a1 & a)");
+            TestFormula("(?a a & a) & !a", "?a1 (a1 & a & !a)");
+            TestFormula("#b (?b b & b)", "#b ?b1 (b1 & b)");
+        }
+
+        [Fact]
+        public void QuantifiedVariableWithoutOccurenceIsUnavailable()
+        {
+            TestFormula("#a a <-> ?a2 a1", "#a ?a2 ?a3 #a4 (a & a1 | !a3 & !a1)");
+        }
+
+        [Fact]
+        public void GeneratedVariableDoesNotClashWithLaterFreeVariable()
+        {
+            TestFormula("((?a a & ?a !a) & a1) & !a1", "?a ?a2 (a & !a2 & a1 & !a1)");
         }
 
         // gen 2 1 3 --seed 4
