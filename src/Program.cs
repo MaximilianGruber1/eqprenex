@@ -24,13 +24,13 @@ public partial class Program
 
         var polInput = new Argument<FileInfo?>("input")
         {
-            Description = "input file (default: stdin)",
+            Description = "input file",
             Arity = ArgumentArity.ZeroOrOne
         };
 
         var polOutput = new Option<FileInfo?>("-o")
         {
-            Description = "output file (default: stdout)"
+            Description = "output file"
         };
 
         polCommand.Add(polInput);
@@ -64,13 +64,13 @@ public partial class Program
 
         var expInput = new Argument<FileInfo?>("input")
         {
-            Description = "input file (default: stdin)",
+            Description = "input file",
             Arity = ArgumentArity.ZeroOrOne
         };
 
         var expOutput = new Option<FileInfo?>("-o")
         {
-            Description = "output file (default: stdout)"
+            Description = "output file"
         };
 
         expCommand.Add(expInput);
@@ -102,109 +102,41 @@ public partial class Program
             "gen",
             "generate a test formula");
         rootCommand.Add(genCommand);
-        
-        var genL = new Argument<int>("l")
-        {
-            Description = "quantifier layers"
-        };
-        genCommand.Add(genL);
 
-        var genQ = new Argument<int>("q")
+        var genQ = new Argument<string>("q")
         {
-            Description = "quantifiers per layer"
+            Description = "quantifiers, e.g. '#??'"
         };
         genCommand.Add(genQ);
-
+        
         var genS = new Argument<int>("s")
         {
-            Description = "subformulas"
+            Description = "number of subformulas"
         };
         genCommand.Add(genS);
 
-        var genOutput = new Option<FileInfo?>("-o", "--output")
-        {
-            Description = "output file (default: stdout)"
-        };
-        genCommand.Add(genOutput);
-
-        var genA = new Option<bool>("-a", "--forall")
-        {
-            Description = "outermost quantifiers are 'forall'"
-        };
-        genCommand.Add(genA);
-        
-        var genE = new Option<bool>("-e", "--exists")
-        {
-            Description = "outermost quantifiers are 'exists'"
-        };
-        genCommand.Add(genE);
-
-        var genSimplified = new Option<bool>("-s", "--simplified")
-        {
-            Description = "only uses the binary operators &, |, <->, and only negates variables"
-        };
-        genCommand.Add(genSimplified);
-
-        var genSeed = new Option<int?>("--seed")
+        var genSeed = new Option<int?>("-s", "--seed")
         {
             Description = "seed"
         };
         genCommand.Add(genSeed);
 
+        var genOutput = new Option<FileInfo?>("-o", "--output")
+        {
+            Description = "output file"
+        };
+        genCommand.Add(genOutput);
+
         genCommand.SetAction(parseResult =>
         {
             try
             {
-                int l = parseResult.GetValue(genL);
-                int q = parseResult.GetValue(genQ);
+                string q = parseResult.GetValue(genQ);
                 int s = parseResult.GetValue(genS);
                 FileInfo? output = parseResult.GetValue(genOutput);
                 int? seed = parseResult.GetValue(genSeed);
-                bool forall = parseResult.GetValue(genA);
-                bool exists = parseResult.GetValue(genE);
-                bool simplified = parseResult.GetValue(genSimplified);
 
-                RunGen(l, q, s, output, seed, forall, exists, simplified);
-
-                return 0;
-            }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-                return 1;
-            }
-        });
-
-
-        // neg
-        var negCommand = new Command(
-            "neg",
-            "negate a formula");
-
-        rootCommand.Add(negCommand);
-
-        var negInput = new Argument<FileInfo?>("input")
-        {
-            Description = "input file (default: stdin)",
-            Arity = ArgumentArity.ZeroOrOne
-        };
-
-        var negOutput = new Option<FileInfo?>("-o")
-        {
-            Description = "output file (default: stdout)"
-        };
-
-        negCommand.Add(negInput);
-        negCommand.Add(negOutput);
-
-        negCommand.SetAction(parseResult =>
-        {
-            try
-            {
-                var input = parseResult.GetValue(negInput);
-                var output = parseResult.GetValue(negOutput);
-
-                RunNeg(input, output);
+                RunGen(q, s, output, seed);
 
                 return 0;
             }
@@ -224,13 +156,13 @@ public partial class Program
 
         var latexInput = new Argument<FileInfo?>("input")
         {
-            Description = "input file (default: stdin)",
+            Description = "input file",
             Arity = ArgumentArity.ZeroOrOne
         };
 
         var latexOutput = new Option<FileInfo?>("-o")
         {
-            Description = "output file (default: stdout)"
+            Description = "output file"
         };
 
         var latexFormatVariables = new Option<bool>("-f", "--format-Variables")
@@ -268,13 +200,13 @@ public partial class Program
 
         var lenInput = new Argument<FileInfo?>("input")
         {
-            Description = "input file (default: stdin)",
+            Description = "input file",
             Arity = ArgumentArity.ZeroOrOne
         };
 
         var lenOutput = new Option<FileInfo?>("-o")
         {
-            Description = "output file (default: stdout)"
+            Description = "output file"
         };
 
         lenCommand.Add(lenInput);
@@ -340,10 +272,10 @@ public partial class Program
         writer.WriteLine(result);
     }
 
-    private static void RunGen(int layers, int quantifiersPerLayer, int subformulas, FileInfo? output, int? seed, bool forall, bool exists, bool simplified)
+    private static void RunGen(string quantifierString, int subformulas, FileInfo? output, int? seed)
     {
         FormulaGenerator generator = new();
-        IFormula formula = generator.GenerateFormula(quantifiersPerLayer, subformulas, seed: seed);
+        IFormula formula = generator.GenerateFormula(quantifierString, subformulas, seed);
         string fString = formula.ToString()!;
 
         using TextWriter writer = output is null
@@ -351,25 +283,6 @@ public partial class Program
             : new StreamWriter(output.FullName);
 
         writer.WriteLine(fString);
-    }
-
-    private static void RunNeg(FileInfo? input, FileInfo? output)
-    {
-        using TextReader reader = input is null
-            ? Console.In
-            : input.OpenText();
-
-        string fileText = reader.ReadToEnd();
-
-        IFormula formula = new Parser(new Scanner(fileText)).Parse();
-        formula = (formula is Not not) ? not.Inner : new Not(formula);
-        string result = formula.ToString()!;
-
-        using TextWriter writer = output is null
-            ? Console.Out
-            : new StreamWriter(output.FullName);
-
-        writer.WriteLine(result);
     }
 
     private static void RunLatex(FileInfo? input, FileInfo? output, bool formatQuantifiers)

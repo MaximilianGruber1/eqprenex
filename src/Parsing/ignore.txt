@@ -1,2 +1,3 @@
-\forall a \forall b \forall c \forall d \exists e \exists f \exists g \exists h (((\neg a \rightarrow \neg b) \leftarrow \neg h \land (c \lor \neg (d \leftarrow f))) \land (e \leftrightarrow \neg g) \leftrightarrow \neg (\neg l \land \neg p \leftrightarrow \neg (\neg (i \leftrightarrow n) \leftrightarrow \neg (k \leftrightarrow m \lor \neg (\neg j \leftrightarrow \neg o))))) \leftrightarrow \exists a \exists b \exists c \exists d \forall e \forall f \forall g \forall h (\neg ((b \leftrightarrow d) \leftarrow \neg (\neg (\neg a \lor \neg f \land \neg h) \land \neg (g \land \neg c \land \neg e))) \leftrightarrow \neg (\neg (j \lor l) \rightarrow \neg (\neg (n \leftrightarrow k \leftrightarrow m) \rightarrow (\neg o \rightarrow \neg (\neg i \land p)))))
-
+& \forall a\exists b((c \lor d) \land (a \lor \neg c) \land (\neg b \lor \neg d) \land (b \lor \neg c)) \leftrightarrow \\
+& \forall a\exists b((\neg c \lor d) \land (a \lor d) \land (c \lor \neg d) \land (\neg a \lor b)) \leftrightarrow \\ 
+& \forall a\exists b((\neg c \lor \neg d) \land (b \lor d) \land (a \lor b) \land (\neg a \lor \neg b))
