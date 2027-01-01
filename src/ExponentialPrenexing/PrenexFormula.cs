@@ -163,24 +163,25 @@ namespace eqprenex.ExponentialPrenexing
 
 
         /// <summary>
-        /// Renames variables for prenexing binary operators. Renames all variables that are bound in one formula and occur in the other. Only variables of the right formula are renamed.
+        /// Renames variables for prenexing binary operators. Only bound variables are renamed, since renaming a free variable would change the meaning of the formula. A variable that is bound in the right formula and occurs in the left one is renamed in the right formula. A variable that is bound in the left formula and free in the right one is renamed in the left formula.
         /// </summary>
-        /// <param name="left"></param>
         /// <param name="right"></param>
         private void RenameVariables(PrenexFormula right)
         {
-            var toRename = new SortedSet<Variable>(this.quantifiedVariables);
-            toRename.IntersectWith(right.variables);
+            var toRenameRight = new SortedSet<Variable>(right.quantifiedVariables);
+            toRenameRight.IntersectWith(this.variables);
 
-            var temp = new SortedSet<Variable>(right.quantifiedVariables);
-            temp.IntersectWith(this.variables);
+            var toRenameLeft = new SortedSet<Variable>(this.quantifiedVariables);
+            toRenameLeft.IntersectWith(right.variables);
+            toRenameLeft.ExceptWith(right.quantifiedVariables); // bound in both formulas: already renamed on the right
 
-            toRename.UnionWith(temp);
-
-            foreach (var v in toRename)
+            foreach (var v in toRenameRight)
             {
-                Variable freshVar = variableGenerator.Next(v);
-                right.RenameVariable(v, freshVar);
+                right.RenameVariable(v, variableGenerator.Next(v));
+            }
+            foreach (var v in toRenameLeft)
+            {
+                this.RenameVariable(v, variableGenerator.Next(v));
             }
         }
 

@@ -114,38 +114,17 @@ namespace eqprenex.Tests
         }
 
         [Fact]
-        public void ExampleFromPaperWithAdditionalPrenexedQuantifiers()
+        public void SameVariableQuantifiedTwiceInOneBlock()
         {
             TestFormula(
-                "#a ?b (" +
-                "  ?x (psi & !?x xi) & !#y rho" +
-                ")",
-
-                "#a ?b #xp #yp #p1 #p2 #x1m ?x1p ?p3" +
-                "(" +
-                "(p3 <-> xi) &" +
-                "(!p3 -> (x1p <-> x1m)) &" +
-                    "(" +
-                    "(p1 <-> psi & !p3) &" +
-                    "(p2 <-> rho) &" +
-                    "(!p1 -> (xp <-> xm)) &" +
-                    "(p2 -> (yp <-> ym))" +
-                    "->" +
-                    "p1 & !p2" +
-                    ")" +
-                ")"
+                "?c ?c c & g",
+                "#cp #p1 ((p1 <-> cp) & (!p1 -> (cp <-> cm)) -> p1 & g)"
                 );
-        }
-
-        [Fact]
-        public void OutermostQuantifiersAffectVariableRenaming()
-        {
             TestFormula(
-                "?ap (x & #a a)",
-                "?ap #a1p #p1 ((p1 <-> a1p) & (p1 -> (a1p <-> a1m)) -> (x & p1))"
+                "#c #d #c (c | d) & g",
+                "#cp #dp #p1 ((p1 <-> cp | dp) & (p1 -> (cp <-> cm) & (dp <-> dm)) -> p1 & g)"
                 );
         }
-
 
         [Fact]
         public void TripleNestedQuantifier()

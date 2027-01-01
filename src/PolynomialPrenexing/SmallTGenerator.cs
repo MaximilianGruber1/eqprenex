@@ -136,6 +136,7 @@ namespace eqprenex.PolynomialPrenexing
 
         /// <summary>
         /// Returns a list of the quantified variables of consecutive quantifiers of the same type, e.g. #a#b#c?d?e#f some_formula --> [a,b,c].
+        /// A block is a set of variables, so a variable that is quantified more than once is only contained once.
         /// </summary>
         /// <param name="q"></param>
         /// <returns></returns>
@@ -147,7 +148,8 @@ namespace eqprenex.PolynomialPrenexing
             {
                 while (q.Inner is Exists e)
                 {
-                    vars.Add(e.Variable);
+                    if (!vars.Contains(e.Variable))
+                        vars.Add(e.Variable);
                     q = e;
                 }
 
@@ -156,7 +158,8 @@ namespace eqprenex.PolynomialPrenexing
             {
                 while (q.Inner is Forall f)
                 {
-                    vars.Add(f.Variable);
+                    if (!vars.Contains(f.Variable))
+                        vars.Add(f.Variable);
                     q = f;
                 }
             }

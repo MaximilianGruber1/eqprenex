@@ -10,21 +10,21 @@ namespace eqprenex.PolynomialPrenexing
         private readonly SmallTGenerator smallTGenerator = new();
 
         /// <summary>
-        /// Skips prenexed quantifiers and generates T_exists according to Definition 5. T_exists and the initial formula are equisatisfiable. This method is used to prenex a formula for Limboole.
+        /// Returns the formula unchanged if it is already in prenex form. Otherwise, generates T_exists according to Definition 5. T_exists and the initial formula are equisatisfiable. This method is used to prenex a formula for Limboole.
         /// </summary>
         /// <param name="formula"></param>
         /// <returns></returns>
         public IFormula Prenex(IFormula formula)
         {
+            if (IsPrenex(formula))
+            {
+                return formula;
+            }
+
             var unavailableVariables = ComputeVariables(formula);
             var varGenerator = new PolVariableGenerator(unavailableVariables);
 
-            var prefixFormula = new PrefixFormula(formula);
-            var inner = prefixFormula.Inner;
-            var newInner = GenerateBigTRecursive(inner, forall: false, varGenerator).Formula;
-            prefixFormula.ReplaceInner(newInner);
-
-            return prefixFormula.Formula;
+            return GenerateBigTRecursive(formula, forall: false, varGenerator).Formula;
         }
 
 
@@ -82,6 +82,20 @@ namespace eqprenex.PolynomialPrenexing
         }
 
         /// <summary>
+        /// Checks whether the formula is in prenex form, i.e. a (possibly empty) sequence of quantifiers followed by a formula without quantifiers.
+        /// </summary>
+        /// <param name="formula"></param>
+        /// <returns></returns>
+        private bool IsPrenex(IFormula formula)
+        {
+            while (formula is Quantifier q)
+            {
+                formula = q.Inner;
+            }
+            return IsBoolean(formula);
+        }
+
+        /// <summary>
         /// Checks whether the formula contains any quantifiers
         /// </summary>
         /// <param name="formula"></param>
@@ -116,71 +130,5 @@ namespace eqprenex.PolynomialPrenexing
             public IFormula Formula { get; set; } = formula;
             public IEnumerable<Variable> N { get; set; } = n;
         }
-
-
-        private class PrefixFormula
-        {
-            private IFormula formula;
-            private Quantifier? quantifierBeforeMatrix;
-
-            public IFormula Formula => formula;
-
-            /// <summary>
-            /// The formula inside the already prenexed quantifiers.
-            /// </summary>
-            public IFormula Inner
-            {
-                get
-                {
-                    if (quantifierBeforeMatrix == null)
-                    {
-                        return formula;
-                    }
-                    else
-                    {
-                        return quantifierBeforeMatrix.Inner;
-                    }
-                }
-            }
-
-            /// <summary>
-            /// Replaces the formula inside the already prenexed quantifiers with a new formula. Must only be called once per object.
-            /// </summary>
-            /// <param name="f"></param>
-            public void ReplaceInner(IFormula f)
-            {
-                if (quantifierBeforeMatrix == null)
-                {
-                    formula = f;
-                }
-                else
-                {
-                    quantifierBeforeMatrix.Inner = f;
-                }
-            }
-
-            public PrefixFormula(IFormula formula)
-            {
-                this.formula = formula;
-
-                if (formula is Quantifier q)
-                {
-                    Quantifier cur = q;
-
-                    while (cur.Inner is Quantifier qq)
-                    {
-                        cur = qq;
-                    }
-
-                    quantifierBeforeMatrix = cur;
-                }
-                else
-                {
-                    quantifierBeforeMatrix = null;
-                }
-            }
-        }
     }
-
-
 }
