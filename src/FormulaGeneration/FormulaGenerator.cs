@@ -52,17 +52,17 @@ namespace eqprenex.FormulaGeneration
             for (int i = 0; i < count; i++)
             {
                 char ch = quantifierString[i];
-                if (ch == '?')
+                if (ch == 'e' || ch == 'E')
                 {
                     quantifiers[i] = Q.Exists;
                 }
-                else if (ch == '#')
+                else if (ch == 'a' || ch == 'A')
                 {
                     quantifiers[i] = Q.Forall;
                 }
                 else
                 {
-                    throw new ArgumentException($"invalid quantifier '{ch}'");
+                    throw new ArgumentException($"invalid quantifier '{ch}', expected 'a' (forall) or 'e' (exists)");
                 }
             }
 

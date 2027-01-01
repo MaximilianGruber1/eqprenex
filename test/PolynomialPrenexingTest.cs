@@ -271,7 +271,6 @@ namespace eqprenex.Tests
                 );
         }
 
-        // gen 1 3 3 --seed 1
         [Fact]
         public void _133_Seed1()
         {
@@ -301,7 +300,6 @@ namespace eqprenex.Tests
                 );
         }
 
-        // gen 2 2 2 --simplified --seed 0
         [Fact]
         public void _222_Seed0_Simplified()
         {
@@ -332,7 +330,6 @@ namespace eqprenex.Tests
                 ;
         }
 
-        // gen 3 1 2 --simplified --seed 2
         [Fact]
         public void _312_Seed2_Simplified()
         {

@@ -105,7 +105,7 @@ public partial class Program
 
         var genQ = new Argument<string>("q")
         {
-            Description = "quantifiers, e.g. '#??'"
+            Description = "quantifiers, 'a' for forall and 'e' for exists (upper or lower case), e.g. 'aee'"
         };
         genCommand.Add(genQ);
         
