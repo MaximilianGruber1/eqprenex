@@ -63,6 +63,15 @@ namespace eqprenex.Tests
         }
 
         [Fact]
+        public void VeryLongIndex()
+        {
+            var v = new Variable("x12345678901234567890");
+            Assert.Equal("x12345678901234567890", v.Name);
+            Assert.Equal("x", v.Stem);
+            Assert.Equal("12345678901234567890", v.Index);
+        }
+
+        [Fact]
         public void IndexZero()
         {
             var v = new Variable("a0");

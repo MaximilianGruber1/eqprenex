@@ -245,7 +245,6 @@ namespace eqprenex.Tests
             TestFormula("#c ?d (c <-> d) & ?e ?f (e & f <-> g & h)", "#c ?d ?e ?f ((c <-> d) & (e & f <-> g & h))");
         }
 
-        // gen 2 2 2 --simplified --seed 0 
         [Fact]
         public void _222_Simplified_Seed0()
         {
@@ -287,7 +286,6 @@ namespace eqprenex.Tests
             TestFormula("((?a a & ?a !a) & a1) & !a1", "?a ?a2 (a & !a2 & a1 & !a1)");
         }
 
-        // gen 2 1 3 --seed 4
         [Fact]
         public void _213_Seed4()
         {

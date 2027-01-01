@@ -69,7 +69,7 @@ namespace eqprenex.Language.Utilities
                 if (subscript.Length > 0)
                 {
                     sb.Append('_')
-                        .Append(subscript);
+                        .Append(subscript.Length > 1 ? $"{{{subscript}}}" : subscript); // LaTeX needs braces for more than one digit
                 }
                 if (superscript.Length > 0)
                 {

@@ -1,6 +1,6 @@
-Equivalence = Implies { "<=>" Implies } .
+Equivalence = Implies { "<->" Implies } .
 
-Implies = Disjunction [ ("=>" | "<=") Disjunction ] .
+Implies = Disjunction [ ("->" | "<-") Disjunction ] .
 
 Disjunction = Conjunction { ("|" | "/") Conjunction } .
 

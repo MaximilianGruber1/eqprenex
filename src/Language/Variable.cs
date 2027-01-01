@@ -18,7 +18,6 @@
         /// </summary>
         public string Index => index;
         private readonly string index;
-        private readonly int indexInt; // for more efficient comparison
 
         private readonly record struct VariableParts(string Stem, string Index);
 
@@ -35,7 +34,6 @@
 
             stem = parts.Stem;
             index = parts.Index;
-            indexInt = index == "" ? -1 : int.Parse(index);
         }
 
         public bool Equals(Variable? other)
