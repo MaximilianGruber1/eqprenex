@@ -10,12 +10,17 @@ namespace eqprenex.PolynomialPrenexing
         private readonly SmallTGenerator smallTGenerator = new();
 
         /// <summary>
-        /// Generates T_exists according to Definition 5. T_exists and the initial formula are equisatisfiable. This method is used to prenex a formula for Limboole.
+        /// Returns the formula unchanged if it is already in prenex form. Otherwise, generates T_exists according to Definition 5. T_exists and the initial formula are equisatisfiable. This method is used to prenex a formula for Limboole.
         /// </summary>
         /// <param name="formula"></param>
         /// <returns></returns>
         public IFormula Prenex(IFormula formula)
         {
+            if (IsPrenex(formula))
+            {
+                return formula;
+            }
+
             var unavailableVariables = ComputeVariables(formula);
             var varGenerator = new PolVariableGenerator(unavailableVariables);
 
@@ -74,6 +79,20 @@ namespace eqprenex.PolynomialPrenexing
             {
                 throw new Exception("impossible case");
             }
+        }
+
+        /// <summary>
+        /// Checks whether the formula is in prenex form, i.e. a (possibly empty) sequence of quantifiers followed by a formula without quantifiers.
+        /// </summary>
+        /// <param name="formula"></param>
+        /// <returns></returns>
+        private bool IsPrenex(IFormula formula)
+        {
+            while (formula is Quantifier q)
+            {
+                formula = q.Inner;
+            }
+            return IsBoolean(formula);
         }
 
         /// <summary>

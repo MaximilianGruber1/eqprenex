@@ -24,6 +24,7 @@ namespace eqprenex.Tests
         [InlineData("?c ?c c & g")]
         [InlineData("#b !#d (b <-> d)")]
         [InlineData("#a (?x (x <-> a) & (b | !b))")]
+        [InlineData("#a ?b (a <-> b)")]
         public void KnownCases(string formula)
         {
             Check(formula);

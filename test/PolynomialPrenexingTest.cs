@@ -38,15 +38,31 @@ namespace eqprenex.Tests
         }
 
         [Fact]
+        public void AlreadyPrenexed()
+        {
+            TestFormula("#a a", "#a a");
+            TestFormula("?a a", "?a a");
+
+            TestFormula("#a #b (a & b)", "#a #b (a & b)");
+            TestFormula("?a ?b (a & b)", "?a ?b (a & b)");
+            TestFormula("?a #b (a & b)", "?a #b (a & b)");
+            TestFormula("#a ?b (a & b)", "#a ?b (a & b)");
+
+            TestFormula("#a #b ?c ?d (a & b & c | d | e & f -> g | h & i <-> j)",
+                        "#a #b ?c ?d (a & b & c | d | e & f -> g | h & i <-> j)");
+
+        }
+
+        [Fact]
         public void QuantifierWithSingleVariable()
         {
             TestFormula(
-                "# a a",
-                "#ap #p1 ((p1 <-> ap) & (p1 -> (ap <-> am)) -> p1)"
+                "x & #a a",
+                "#ap #p1 ((p1 <-> ap) & (p1 -> (ap <-> am)) -> (x & p1))"
                 );
             TestFormula(
-                "?a a",
-                "#ap #p1 ((p1 <-> ap) & (!p1 -> (ap <-> am)) -> p1)"
+                "x | ?a a",
+                "#ap #p1 ((p1 <-> ap) & (!p1 -> (ap <-> am)) -> (x | p1))"
                 );
         }
 
@@ -54,23 +70,23 @@ namespace eqprenex.Tests
         public void QuantifierWithBooleanOperator()
         {
             TestFormula(
-                "#a#b (a | b)",
+                "x & #a#b (a | b)",
                 "#ap #bp #p1 (" +
                 "(" +
                 "p1 <-> ap | bp) & " +
                 "(p1 -> (ap <-> am) & (bp <-> bm)) " +
                 "-> " +
-                "p1" +
+                "x & p1" +
                 ")"
                 );
             TestFormula(
-                "?a?b (a | b)",
+                "x & ?a?b (a | b)",
                 "#ap #bp #p1 " +
                 "(" +
                 "(p1 <-> ap | bp) & " +
                 "(!p1 -> (ap <-> am) & (bp <-> bm)) " +
                 "-> " +
-                "p1" +
+                "(x & p1)" +
                 ")"
                 );
         }
@@ -97,8 +113,6 @@ namespace eqprenex.Tests
                 );
         }
 
-
-
         [Fact]
         public void SameVariableQuantifiedTwiceInOneBlock()
         {
@@ -115,14 +129,14 @@ namespace eqprenex.Tests
         [Fact]
         public void TripleNestedQuantifier()
         {
-            TestFormula("#a ?b #c (a|b|c)",
+            TestFormula("x & #a ?b #c (a|b|c)",
 
                 "#ap #p1 #bm ?bp ?p2 ?cm #cp #p3 " +
                 "    (" +
                 "    (p3 <-> ap | bp | cp)  &  (p3 -> (cp <-> cm))" +
                 "    ->" +
                 "    (p2 <-> p3)  &  (!p2 -> (bp <-> bm)) &" +
-                "    ((p1 <-> p2)  &  (p1 -> (ap <-> am))    ->    p1)" +
+                "    ((p1 <-> p2)  &  (p1 -> (ap <-> am))    ->    (x & p1))" +
                 ")");
         }
 
@@ -295,7 +309,7 @@ namespace eqprenex.Tests
                 "?a ?b #c #d (b <-> d | a & c <-> h | e & !f & g) " +
                 "<-> " +
                 "#a #b ?c ?d (c & d & (!a <-> b) <-> (!f <-> !g) & !e & !h)",
-                
+
                 "#ap #bp #a1p #b1p #p1 #p2 #cm #dm #c1m #d1m" +
                 "?cp ?dp ?c1p ?d1p ?p3 ?p4" +
                 "(" +
@@ -325,7 +339,7 @@ namespace eqprenex.Tests
             TestFormula(
                 "?a #b ?c (!b | a | !c <-> !f | (!d <-> e)) <-> " +
                 "#a ?b #c (!b & !a & !c <-> !f | d & e)",
-                
+
                 "#ap #a1p #p1 #p2 #bm #b1m" +
                 "?bp ?b1p ?p3 ?p4 ?cm ?c1m" +
                 "#cp #c1p #p5 #p6 (" +
